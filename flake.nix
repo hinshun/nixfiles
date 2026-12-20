@@ -41,6 +41,12 @@
 
     nixos-hardware.url = "github:NixOS/nixos-hardware";
 
+    nixos-wsl = {
+      url = "github:nix-community/NixOS-WSL/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs-wsl";
+    };
+
+    nixpkgs-wsl.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     noctalia = {
