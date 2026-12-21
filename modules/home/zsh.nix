@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, osConfig, pkgs, ... }:
 {
   programs.zsh = {
     enable = true;
@@ -9,7 +9,7 @@
       ls = "eza";
       cdg = "cd $(find -L ~/git -maxdepth 2 -mindepth 2 | fzf --reverse --height 12)";
     };
-    envExtra = ''
+    envExtra = lib.mkIf (!(osConfig.wsl.enable or false)) ''
       export ANTHROPIC_API_KEY=$(cat /run/agenix/anthropic-api)
       export CURSEFORGE_API_KEY=$(cat /run/agenix/curseforge-api)
       export HCLOUD_TOKEN=$(cat /run/agenix/hetzner-cloud)
@@ -18,7 +18,9 @@
       export OPENROUTER_API_KEY=$(cat /run/agenix/openrouter-api)
     '';
     initContent = ''
-      eval "$(~/git/world-build/world/result/bin/world env hook zsh)"
+      if [[ -x ~/git/world-build/world/result/bin/world ]]; then
+        eval "$(~/git/world-build/world/result/bin/world env hook zsh)"
+      fi
     '';
   };
 
