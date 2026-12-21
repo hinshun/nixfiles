@@ -18,9 +18,8 @@
       export OPENROUTER_API_KEY=$(cat /run/agenix/openrouter-api)
     '';
     initContent = ''
-      if [[ -x ~/git/world-build/world/result/bin/world ]]; then
-        eval "$(~/git/world-build/world/result/bin/world env hook zsh)"
-      fi
+      # Load machine-local settings such as private build paths.
+      [[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
     '';
   };
 

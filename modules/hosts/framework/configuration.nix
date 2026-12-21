@@ -116,7 +116,6 @@
   };
 
   services.fstrim.enable = true;
-  services.tailscale.enable = true;
   services.pcscd.enable = true;
   services.fprintd.enable = true;
   programs.gnupg.agent = {

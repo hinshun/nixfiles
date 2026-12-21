@@ -23,6 +23,7 @@
     asciinema
     asciinema-agg
     awscli2
+    bat
     cargo
     gcc
     gh
@@ -38,6 +39,7 @@
       waylandSupport = false;
       dmenuSupport = false;
     } else pass)
+    ripgrep
     rustc
     uv
     weechat
