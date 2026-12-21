@@ -1,20 +1,15 @@
 { osConfig, pkgs, homeModules, ... }:
 {
   imports = with homeModules; [
-    containers
     direnv
     helix
-    nix-snapshotter
     starship
     zsh
   ];
 
-  home.containers = {
-    enable = true;
-    type = "rootless";
-  };
 
   programs.git.enable = true;
+  programs.git.settings.credential."https://github.com".helper = [ "" "${pkgs.gh}/bin/gh auth git-credential" ];
   programs.claude-code.enable = true;
   programs.codex.enable = true;
 
@@ -30,6 +25,7 @@
     git-lfs
     go
     hcloud
+    jq
     nix-output-monitor
     npins
     opentofu

@@ -5,7 +5,6 @@
       inherit system;
       overlays = with inputs; [
         agenix.overlays.default
-        nix-snapshotter.overlays.default
         mcman.overlays.default
         zerofs.overlays.default
       ] ++ [

@@ -12,9 +12,6 @@
     # nixbuild
     scratch
     wayland
-    # containerd
-    # nix-snapshotter
-    # buildkitd
   ]);
 
   home-manager.users = { inherit (profiles) hinshun; };
@@ -128,27 +125,6 @@
 
   virtualisation.docker.enable = true;
 
-  # security.wrappers = {
-  #   nerdctl = {
-  #     setuid = true;
-  #     owner = "root";
-  #     group = "root";
-  #     source = "${pkgs.nerdctl}/bin/nerdctl";
-  #   };
-  # };
-
-  # virtualisation.containerd = {
-  #   enable = true;
-  #   nixSnapshotterIntegration = true;
-  # };
-
-  # services.nix-snapshotter = {
-  #   enable = true;
-  # };
-
-  # services.buildkitd = {
-  #   enable = true;
-  # };
 
   xdg = {
     autostart.enable = true;
@@ -189,7 +165,6 @@
         initialHashedPassword = "\$6\$RFQgR6OLNzEzzTMa\$gdYpa.d1hJhBK7awTnQA9.lb2nlVmzFyH8BxBlSd6o69IuAWBtzuF3irWJcfKuU/GGsJMjr0hBMDOVHOBwap7/";
       	extraGroups = [
           "buildkitd"
-          "containerd"
     	    "docker"
           "input"
     	    "networkmanager"

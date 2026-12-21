@@ -28,11 +28,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nix-snapshotter = {
-      url = "github:pdtpartners/nix-snapshotter?ref=feature/buildkit";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-parts.follows = "flake-parts";
-    };
 
     nixos-generators = {
       url = "github:nix-community/nixos-generators";
