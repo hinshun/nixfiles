@@ -41,7 +41,7 @@ let
     in lib.nixosSystem {
       inherit system;
       specialArgs = {
-        inherit self nixosModules;
+        inherit self inputs nixosModules;
         inherit (inputs) secrets;
       };
       modules = [

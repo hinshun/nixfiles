@@ -1,14 +1,16 @@
-{ pkgs, nixosModules, profiles, ... }:
+{ pkgs, inputs, nixosModules, profiles, ... }:
 {
   imports = [
     ./hardware-configuration.nix
     ./agenix.nix
+    (import ./host.nix { user = "hinshun"; })
   ] ++ (with nixosModules; [
     darlings
     disko
     framework-11th-gen-intel
     modernNix
     # nixbuild
+    scratch
     wayland
     # containerd
     # nix-snapshotter
@@ -18,10 +20,23 @@
   home-manager.users = { inherit (profiles) hinshun; };
 
   nix = {
-    package = pkgs.nixVersions.nix_2_30;
     settings = {
       trusted-users = [ "root" "hinshun" ];
     };
+
+    # boot.loader.systemd-boot.configurationLimit only bounds the entries in
+    # the boot menu, not the profile generations themselves, so nothing was
+    # collecting them: 384 system generations had accumulated since 2022.
+    #
+    # This only reclaims generations.  Space held by `result` symlinks and
+    # .direnv shell profiles stays live until those roots are removed by hand.
+    gc = {
+      automatic = true;
+      dates = "weekly";
+      options = "--delete-older-than 30d";
+    };
+
+    optimise.automatic = true;
   };
 
   users.groups.plugdev = {};
@@ -45,9 +60,13 @@
     hostName = "framework";
     enableIPv6 = false;
     networkmanager.enable = true;
-    firewall.allowedUDPPortRanges = [
-      { from = 32768; to = 60999; }
-    ];
+    firewall = {
+      trustedInterfaces = [ "tailscale0" ];
+      allowedUDPPorts = [ 41641 ];
+      allowedUDPPortRanges = [
+        { from = 32768; to = 60999; }
+      ];
+    };
   };
 
   environment = {
@@ -56,6 +75,7 @@
     systemPackages = with pkgs; [
       bat
       brightnessctl
+      dnsutils
       fzf
       htop
       jq
@@ -72,8 +92,14 @@
     ];
   };
 
+  users.users.hinshun.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID8A7CSL/pjWC4uV8EHGqelPEfE62PAi9I/x31yCmIoP hinshun@drv.world"
+  ];
+
   programs.zsh.enable = true;
   # programs.ssh.startAgent = true;
+
+  programs.steam.enable = true;
 
   hardware.bluetooth.enable = true;
   security.rtkit.enable = true;
@@ -84,13 +110,20 @@
     autoSnapshot.enable = true;
   };
 
-  services.fstrim.enable = true;
+  scratch = {
+    enable = true;
+    users = [ "hinshun" ];
+  };
 
+  services.fstrim.enable = true;
+  services.tailscale.enable = true;
   services.pcscd.enable = true;
   services.fprintd.enable = true;
   programs.gnupg.agent = {
     enable = true;
   };
+
+  services.xserver.xkb.options = "ctrl:nocaps";
 
   programs.niri.enable = true;
 
@@ -159,8 +192,10 @@
           "buildkitd"
           "containerd"
     	    "docker"
+          "input"
     	    "networkmanager"
           "plugdev"
+          "tty"
     	    "wheel"
         ];
       	group = "users";

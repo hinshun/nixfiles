@@ -1,0 +1,67 @@
+From 21e18bf181b53092505ac9a63d7dfe47c6a14b7d Mon Sep 17 00:00:00 2001
+From: eyespy <eyespy@local>
+Date: Mon, 25 May 2026 00:22:49 -0400
+Subject: [PATCH] ipc: populate tile_pos_in_workspace_view for scrolling tiles
+
+The field was always declared in WindowLayout but only populated for
+floating tiles. This patch fills it for scrolling tiles too, using the
+same workspace-view coordinate system (logical pixels, origin at the
+workspace-view top-left, scroll position subtracted).
+
+Animation offsets (col.render_offset, tile.render_offset) are
+deliberately omitted to avoid IPC spam during scroll animations, matching
+the floating layout's behavior.
+---
+ src/layout/scrolling.rs | 32 ++++++++++++++++++++++++--------
+ 1 file changed, 24 insertions(+), 8 deletions(-)
+
+diff --git a/src/layout/scrolling.rs b/src/layout/scrolling.rs
+index 9739abd..dc16a89 100644
+--- a/src/layout/scrolling.rs
++++ b/src/layout/scrolling.rs
+@@ -2418,18 +2418,34 @@ impl<W: LayoutElement> ScrollingSpace<W> {
+     }
+ 
+     pub fn tiles_with_ipc_layouts(&self) -> impl Iterator<Item = (&Tile<W>, WindowLayout)> {
++        let view_pos = self.view_pos();
++        let scale = self.scale;
++        // Pre-compute each column's X within the scrolling layout. The closure
++        // can't call self.column_x repeatedly because it would re-borrow self,
++        // and `column_xs` produces them in one pass anyway.
++        let column_xs: Vec<f64> = self.column_xs(self.data.iter().copied()).collect();
+         self.columns
+             .iter()
+             .enumerate()
+             .flat_map(move |(col_idx, col)| {
+-                col.tiles().enumerate().map(move |(tile_idx, (tile, _))| {
+-                    let layout = WindowLayout {
+-                        // Our indices are 1-based, consistent with the actions.
+-                        pos_in_scrolling_layout: Some((col_idx + 1, tile_idx + 1)),
+-                        ..tile.ipc_layout_template()
+-                    };
+-                    (tile, layout)
+-                })
++                let col_x_in_view = column_xs[col_idx] - view_pos;
++                col.tiles()
++                    .enumerate()
++                    .map(move |(tile_idx, (tile, tile_off))| {
++                        // Deliberately skip column/tile render_offset (animation
++                        // offsets) to avoid IPC spam during animations, matching
++                        // the floating layout's approach above.
++                        let pos: Point<f64, Logical> =
++                            Point::from((col_x_in_view + tile_off.x, tile_off.y));
++                        let pos = pos.to_physical_precise_round(scale).to_logical(scale);
++                        let layout = WindowLayout {
++                            // Our indices are 1-based, consistent with the actions.
++                            pos_in_scrolling_layout: Some((col_idx + 1, tile_idx + 1)),
++                            tile_pos_in_workspace_view: Some(pos.into()),
++                            ..tile.ipc_layout_template()
++                        };
++                        (tile, layout)
++                    })
+             })
+     }
+ 
+-- 
+2.53.0
+

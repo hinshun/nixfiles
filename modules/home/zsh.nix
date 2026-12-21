@@ -17,6 +17,9 @@
       export OPENAI_API_KEY=$(cat /run/agenix/openai-api)
       export OPENROUTER_API_KEY=$(cat /run/agenix/openrouter-api)
     '';
+    initContent = ''
+      eval "$(~/git/world-build/world/result/bin/world env hook zsh)"
+    '';
   };
 
   programs.fzf = {

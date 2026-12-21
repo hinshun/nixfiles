@@ -16,6 +16,16 @@
     username = "hinshun";
     homeDirectory = "/home/hinshun";
     stateVersion = "22.11";
+
+    # Keep regenerable output off the snapshotted /home dataset -- see
+    # modules/nixos/scratch.nix for why this matters.
+    #
+    # CARGO_TARGET_DIR moves build output out of every project's ./target,
+    # so paths like ./target/release/foo no longer resolve to a fresh build.
+    sessionVariables = {
+      CARGO_TARGET_DIR = "/scratch/hinshun/cargo";
+      XDG_CACHE_HOME = "/scratch/hinshun/cache";
+    };
   };
 
   home.containers = {
@@ -48,6 +58,10 @@
     enable = true;
   };
 
+  programs.codex = {
+    enable = true;
+  };
+
   programs.ghostty = {
     enable = true;
     systemd.enable = true;
@@ -73,10 +87,12 @@
     go
     hcloud
     nix-output-monitor
+    npins
     obsidian
     opentofu
     pass
     quickshell
+    remmina
     rustc
     uv
     vlc
