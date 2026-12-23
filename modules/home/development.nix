@@ -25,6 +25,7 @@
     git-lfs
     go
     hcloud
+    htop
     jq
     nix-output-monitor
     npins
@@ -35,8 +36,10 @@
       waylandSupport = false;
       dmenuSupport = false;
     } else pass)
+    pi-coding-agent
     ripgrep
     rustc
+    tree
     uv
     weechat
   ];
