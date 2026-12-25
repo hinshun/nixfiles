@@ -99,6 +99,7 @@
   programs.steam.enable = true;
 
   hardware.bluetooth.enable = true;
+  hardware.uinput.enable = true;
   security.rtkit.enable = true;
   services.fwupd.enable = true;
 
@@ -170,6 +171,7 @@
     	    "networkmanager"
           "plugdev"
           "tty"
+          "uinput"
     	    "wheel"
         ];
       	group = "users";
